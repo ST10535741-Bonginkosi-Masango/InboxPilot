@@ -7,7 +7,8 @@
  */
 function fetchCandidateMessages_(config, start) {
   const threads = GmailApp.search(config.gmailQuery, start, config.maxThreads);
-  const candidateLimit = Math.max(1, config.maxMessages);
+  // Keep the fetched batch within both the message and Gemini-call budgets.
+  const candidateLimit = Math.max(1, Math.min(config.maxMessages, config.maxGeminiCalls));
   const candidates = [];
   let threadsScanned = 0;
   let stoppedPartWayThroughThread = false;
