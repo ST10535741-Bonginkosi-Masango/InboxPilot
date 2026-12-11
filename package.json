@@ -1,0 +1,12 @@
+{
+  "name": "inboxpilot",
+  "version": "1.2.1",
+  "private": true,
+  "description": "Automated syntax and unit checks for InboxPilot Apps Script source",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
