@@ -94,7 +94,7 @@ Never put API keys in source files, README files, screenshots, commits, or `.cla
 - Gmail searches are processed in bounded pages; the saved cursor advances after fully scanned pages.
 - A thread that is only partially scanned is revisited from that thread on the next run.
 - Failed messages are retried with exponential backoff and eventually parked temporarily.
-- Completed message state is pruned after 90 days; notification fingerprints are pruned after 30 days.
+- Completed-message markers are retained so older messages that still match a custom Gmail query are not replayed. The records are compact and contain only completion status and timestamp; notification fingerprints are pruned after 30 days. Retained markers still consume Script Properties storage over time, so monitor Apps Script storage limits.
 - Gmail search results can change as new mail arrives. Offset pagination is therefore best-effort over a changing search result set, not a durable Gmail history cursor.
 - Sending an email and persisting its completion state are separate operations. A process interruption between them can still cause a duplicate notification; exactly-once delivery is not guaranteed.
 

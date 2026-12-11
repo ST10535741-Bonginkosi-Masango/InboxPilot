@@ -35,7 +35,7 @@ test('InboxPilot pure unit tests pass', () => {
   assert.equal(typeof context.runInboxPilotUnitTests, 'function');
   assert.doesNotThrow(() => context.runInboxPilotUnitTests());
   assert.ok(
-    logs.some(line => line.includes('10/10 passed')),
-    'Expected all ten Apps Script unit tests to pass'
+    logs.some(line => line.includes('13/13 passed')),
+    'Expected all thirteen Apps Script unit tests to pass'
   );
 });

@@ -36,6 +36,7 @@ function executeInboxPilot_(previewOnly) {
     const cursor = Math.max(0, Number(properties.getProperty(IP.CURSOR_KEY) || 0));
     const batch = fetchCandidateMessages_(config, cursor);
     let geminiCalls = 0;
+    let pageHadFailure = false;
 
     for (const message of batch.candidates) {
       result.examined++;
@@ -93,6 +94,7 @@ function executeInboxPilot_(previewOnly) {
         else result.skipped++;
 
       } catch (error) {
+        pageHadFailure = true;
         result.failed++;
         Logger.log('Message ' + message.id + ' failed: ' + error.message);
 
@@ -115,7 +117,9 @@ function executeInboxPilot_(previewOnly) {
         batch.threadsFound,
         batch.threadsScanned,
         batch.stoppedPartWayThroughThread,
-        config.maxThreads
+        config.maxThreads,
+        batch.deferredCount > 0,
+        pageHadFailure
       );
 
       properties.setProperty(IP.CURSOR_KEY, String(nextCursor));
@@ -137,10 +141,13 @@ function executeInboxPilot_(previewOnly) {
 
 /**
  * Calculate the next GmailApp.search() offset.
- * Keep the offset at a partially scanned thread; reset after the final page.
+ * Hold the current page while a message is deferred for retry or a processing
+ * failure occurred. This keeps unfinished work discoverable until it is due.
  */
 function calculateNextCursor_(currentCursor, threadsFound, threadsScanned,
-                              stoppedPartWayThroughThread, pageSize) {
+                              stoppedPartWayThroughThread, pageSize,
+                              hasDeferredMessages, pageHadFailure) {
+  if (pageHadFailure || hasDeferredMessages) return currentCursor;
   if (threadsFound === 0) return 0;
   if (stoppedPartWayThroughThread) return currentCursor + threadsScanned;
   if (threadsScanned < threadsFound) return currentCursor + threadsScanned;

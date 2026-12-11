@@ -4,6 +4,7 @@
  * A thread is only counted as fully scanned when every message in it has
  * been considered. If the message limit is reached part-way through a
  * thread, the cursor remains at that thread so the next run can continue it.
+ * Messages waiting for retry are reported so the pipeline can hold its page.
  */
 function fetchCandidateMessages_(config, start) {
   const threads = GmailApp.search(config.gmailQuery, start, config.maxThreads);
@@ -12,6 +13,7 @@ function fetchCandidateMessages_(config, start) {
   const candidates = [];
   let threadsScanned = 0;
   let stoppedPartWayThroughThread = false;
+  let deferredCount = 0;
 
   for (const thread of threads) {
     const messages = thread.getMessages();
@@ -29,7 +31,10 @@ function fetchCandidateMessages_(config, start) {
       const nextAttemptAt = Number(state.nextAttemptAt || 0);
 
       if (state.status === 'done') continue;
-      if (nextAttemptAt && Date.now() < nextAttemptAt) continue;
+      if (nextAttemptAt && Date.now() < nextAttemptAt) {
+        deferredCount++;
+        continue;
+      }
 
       candidates.push({
         id: id,
@@ -49,6 +54,7 @@ function fetchCandidateMessages_(config, start) {
     threadsFound: threads.length,
     threadsScanned: threadsScanned,
     stoppedPartWayThroughThread: stoppedPartWayThroughThread,
+    deferredCount: deferredCount,
     candidates: candidates
   };
 }

@@ -2,9 +2,9 @@
 
 ## Unit tests
 
-Run `runInboxPilotUnitTests()` from the Apps Script editor. The test runner covers classification validation and the pure Gmail cursor calculation helper. It does not call Gmail, Gemini, or send notifications.
+Run `runInboxPilotUnitTests()` from the Apps Script editor. The test runner covers classification validation, Gmail cursor decisions, retry-page retention, and notification-fingerprint pruning. It does not call Gmail, Gemini, or send notifications.
 
-Expected result: **10/10 tests passed**.
+Expected result: **13/13 tests passed**.
 
 ## Manual integration test
 
@@ -19,9 +19,11 @@ Use a dedicated test Gmail account.
 7. Run it again and verify completed messages are not repeatedly notified.
 8. Temporarily use an invalid model name or controlled API failure to inspect retry behaviour.
 9. Verify pagination with more matching threads than `MAX_THREADS` and more messages than `MAX_MESSAGES`.
-10. Verify a thread containing more messages than the per-run candidate limit is revisited without skipping its remaining messages.
-11. Verify trigger installation and removal.
-12. Review Apps Script executions and quotas.
+10. Force a transient failure and verify the cursor stays on that page until the message is retried successfully.
+11. Verify a failure-state persistence error also leaves the cursor on the current page.
+12. Use a custom query matching older mail and verify completed messages remain skipped after 90 days.
+13. Verify trigger installation and removal.
+14. Review Apps Script executions and quotas.
 
 Never test against a customer's live mailbox before obtaining informed permission and agreeing the data-handling terms.
 
