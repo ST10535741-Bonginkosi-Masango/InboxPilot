@@ -17,17 +17,17 @@ function saveAnalysis_(messageId, analysis) {
 
 function markMessageDone_(messageId, fingerprint) {
   const properties = PropertiesService.getScriptProperties();
-  const state = getMessageState_(messageId);
+  const completedAt = Date.now();
 
-  state.status = 'done';
-  state.completedAt = Date.now();
-  state.updatedAt = Date.now();
-  state.fingerprint = fingerprint;
+  // Keep only the marker needed to suppress replay of completed messages.
+  saveMessageState_(messageId, {
+    status: 'done',
+    completedAt: completedAt
+  });
 
-  saveMessageState_(messageId, state);
   properties.setProperty(
     IP.FINGERPRINT_PREFIX + fingerprint,
-    String(Date.now())
+    String(completedAt)
   );
 }
 
