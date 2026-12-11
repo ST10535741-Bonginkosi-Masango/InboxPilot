@@ -10,3 +10,16 @@
 - Use a dedicated test Gmail account for development.
 - Restrict access to the Apps Script project and its execution logs.
 - Revoke the Apps Script project's access from Google Account security settings if you stop using it.
+
+## GitHub Actions security
+
+The CI workflow is limited to syntax and unit testing:
+
+- The workflow grants the GitHub token `contents: read` only; it does not need write access.
+- Third-party actions are pinned to full commit SHAs rather than mutable version tags.
+- Checkout uses `persist-credentials: false`, so the repository token is not left in the local Git configuration for later test commands.
+- Automatic package-manager caching is disabled because this project does not need dependency caching.
+- The job has a 10-minute timeout to bound runner use.
+- The workflow does not receive application secrets and does not deploy to Google Apps Script.
+
+Review workflow permissions and action pins whenever the CI workflow changes. Update pinned SHAs deliberately after checking the upstream release and its security notes.
