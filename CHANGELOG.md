@@ -1,14 +1,19 @@
 # Changelog
 
-## 1.2.0 — Portfolio baseline
+All notable project changes are documented here.
 
-- Split the Apps Script implementation into focused modules.
-- Added bounded incremental Gmail processing.
-- Added structured Gemini classification and output validation.
-- Added retry/backoff and a parked-message state.
-- Added cached AI results to avoid repeating Gemini calls after notification failures.
-- Added notification fingerprinting to reduce duplicate alerts.
-- Added a preview mode that does not send notifications or advance processing state.
-- Added configuration validation, setup helpers, unit tests and deployment/security documentation.
+## [1.2.1] - Reliability and processing improvements
 
-> This release is a prepared implementation baseline. Live Gmail/Gemini integration and quota behaviour must be verified in a real test account.
+- Corrected Gmail batch cursor handling so complete pages advance and partial threads are revisited.
+- Made preview mode read-only with respect to Script Properties and notifications.
+- Counted Gemini attempts before requests so failed calls count against the per-run cap.
+- Added bounded message collection and safer handling of malformed saved state.
+- Added cleanup for old completed-message records as well as expired notification fingerprints.
+- Expanded unit coverage for cursor calculation and pagination decisions.
+- Preserved the existing safety boundary: InboxPilot does not modify source emails.
+
+## [1.2.0] - Initial portfolio release
+
+- Added Gmail message retrieval and Gemini classification.
+- Added notification emails, processing state, retry backoff, and scheduled triggers.
+- Added configuration and deployment documentation.
