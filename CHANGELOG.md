@@ -2,6 +2,14 @@
 
 All notable project changes are documented here.
 
+## [1.2.2] - Retry discovery and completion retention
+
+- Hold the Gmail search cursor when a message is deferred for retry.
+- Hold the cursor after a processing failure, including when failure-state persistence fails.
+- Retain completed-message markers so older messages that still match a custom Gmail query are not replayed.
+- Continue pruning expired notification fingerprints independently of completion markers.
+- Add regression tests for retry-page retention and completion-marker pruning.
+
 ## [1.2.1] - Reliability and processing improvements
 
 - Corrected Gmail batch cursor handling so complete pages advance and partial threads are revisited.

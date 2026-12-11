@@ -39,7 +39,25 @@ function runInboxPilotUnitTests() {
       calculateNextCursor_(20, 30, 30, false, 30) === 50],
 
     ['empty search resets cursor', () =>
-      calculateNextCursor_(50, 0, 0, false, 30) === 0]
+      calculateNextCursor_(50, 0, 0, false, 30) === 0],
+
+    ['cursor holds while a message is waiting for retry', () =>
+      calculateNextCursor_(30, 30, 30, false, 30, true, false) === 30],
+
+    ['cursor holds after a processing or state-write failure', () =>
+      calculateNextCursor_(30, 30, 30, false, 30, false, true) === 30],
+
+    ['expired fingerprint pruning does not select message completion records', () => {
+      const all = {};
+      all[IP.MESSAGE_PREFIX + 'old-message'] = JSON.stringify({
+        status: 'done', completedAt: 1
+      });
+      all[IP.FINGERPRINT_PREFIX + 'expired'] = '1';
+      all[IP.FINGERPRINT_PREFIX + 'fresh'] = String(Date.now());
+      const expired = getExpiredFingerprintKeys_(all, Date.now() - 1000);
+      return expired.length === 1 &&
+        expired[0] === IP.FINGERPRINT_PREFIX + 'expired';
+    }]
   ];
 
   const failures = [];

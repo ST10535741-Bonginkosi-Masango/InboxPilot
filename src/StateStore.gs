@@ -77,38 +77,30 @@ function makeFingerprint_(messageId, analysis) {
 
 
 /**
- * Keep retryable/active records. Prune completed message records after 90 days
- * and notification fingerprints after 30 days to control Script Properties use.
+ * Return expired fingerprint keys only. Completed-message markers are retained
+ * so a still-matching older Gmail message cannot be reclassified and notified.
+ */
+function getExpiredFingerprintKeys_(allProperties, cutoff) {
+  return Object.keys(allProperties).filter(key => {
+    if (!key.startsWith(IP.FINGERPRINT_PREFIX)) return false;
+    const timestamp = Number(allProperties[key]);
+    return Number.isFinite(timestamp) && timestamp < cutoff;
+  });
+}
+
+
+/**
+ * Remove expired notification fingerprints. Completed-message markers are
+ * intentionally retained for as long as their Gmail messages remain eligible
+ * under the configured search query. This trades some Script Properties
+ * storage growth for protection against replaying old matching messages.
  */
 function pruneOldState_() {
   const properties = PropertiesService.getScriptProperties();
   const all = properties.getProperties();
-  const now = Date.now();
-  const fingerprintCutoff = now - 30 * 24 * 60 * 60 * 1000;
-  const messageCutoff = now - 90 * 24 * 60 * 60 * 1000;
+  const fingerprintCutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
 
-  Object.keys(all).forEach(key => {
-    if (key.startsWith(IP.FINGERPRINT_PREFIX)) {
-      const timestamp = Number(all[key]);
-      if (Number.isFinite(timestamp) && timestamp < fingerprintCutoff) {
-        properties.deleteProperty(key);
-      }
-      return;
-    }
-
-    if (!key.startsWith(IP.MESSAGE_PREFIX)) return;
-
-    try {
-      const state = JSON.parse(all[key]);
-      if (state.status !== 'done') return;
-
-      const timestamp = Number(state.completedAt || state.updatedAt || 0);
-      if (timestamp && timestamp < messageCutoff) {
-        properties.deleteProperty(key);
-      }
-    } catch (error) {
-      // Preserve malformed state for investigation instead of deleting it.
-      Logger.log('Could not inspect state record ' + key + ': ' + error.message);
-    }
+  getExpiredFingerprintKeys_(all, fingerprintCutoff).forEach(key => {
+    properties.deleteProperty(key);
   });
 }
