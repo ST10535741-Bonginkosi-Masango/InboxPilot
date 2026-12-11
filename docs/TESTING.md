@@ -2,7 +2,9 @@
 
 ## Unit tests
 
-Run `runInboxPilotUnitTests()` from the Apps Script editor. These tests cover output validation and safe defaults without calling Gmail or Gemini.
+Run `runInboxPilotUnitTests()` from the Apps Script editor. The test runner covers classification validation and the pure Gmail cursor calculation helper. It does not call Gmail, Gemini, or send notifications.
+
+Expected result: **10/10 tests passed**.
 
 ## Manual integration test
 
@@ -12,11 +14,17 @@ Use a dedicated test Gmail account.
 2. Set `GMAIL_QUERY` to a narrow search that matches only those messages.
 3. Confirm the notification destination is your own test address.
 4. Run `previewInboxPilot()` and inspect logs. Preview still calls Gemini and may incur API usage.
-5. Confirm no inbox messages are modified and no notification is sent.
+5. Confirm preview does not write processing state, change the cursor, or send notifications.
 6. Run `runInboxPilot()` and confirm only the notification email is sent.
 7. Run it again and verify completed messages are not repeatedly notified.
 8. Temporarily use an invalid model name or controlled API failure to inspect retry behaviour.
-9. Verify trigger installation and removal.
-10. Review Apps Script executions and quotas.
+9. Verify pagination with more matching threads than `MAX_THREADS` and more messages than `MAX_MESSAGES`.
+10. Verify a thread containing more messages than the per-run candidate limit is revisited without skipping its remaining messages.
+11. Verify trigger installation and removal.
+12. Review Apps Script executions and quotas.
 
 Never test against a customer's live mailbox before obtaining informed permission and agreeing the data-handling terms.
+
+## Known delivery limitation
+
+Gmail notification sending and Script Properties state persistence are not transactional. If execution stops after Gmail accepts a notification but before the completion marker is saved, a later run may send a duplicate. The application does not claim exactly-once notification delivery.

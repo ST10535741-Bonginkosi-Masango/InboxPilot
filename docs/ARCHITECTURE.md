@@ -5,26 +5,32 @@
 1. A time-driven Apps Script trigger calls `runInboxPilot()`.
 2. A script lock prevents overlapping runs.
 3. Configuration is loaded from Script Properties and validated.
-4. Gmail search retrieves a bounded set of matching threads and messages.
-5. Previously completed messages and messages waiting for retry are skipped.
-6. Gemini receives a bounded text excerpt and is instructed to treat the email as untrusted content.
-7. The response is parsed and validated against allowed categories, priorities and field lengths.
-8. Messages that need attention produce a notification email.
-9. Processing state and a fingerprint are saved to reduce duplicate work.
-10. Failures are recorded with exponential backoff and eventually parked.
+4. Gmail search retrieves a bounded page of matching threads, starting at the saved search offset.
+5. Messages already marked done or waiting for retry are skipped.
+6. Candidate collection is capped by the lower of `MAX_MESSAGES` and `MAX_GEMINI_CALLS`.
+7. If a thread is only partly examined because the candidate cap is reached, the saved offset remains at that thread so the next run can continue it.
+8. Gemini receives a bounded text excerpt and is instructed to treat email content as untrusted.
+9. The response is parsed and validated against allowed categories, priorities and field lengths.
+10. Messages needing attention produce a notification email.
+11. Processing state and a notification fingerprint are saved to reduce duplicate work.
+12. Failures are recorded with exponential backoff and eventually parked for the configured interval.
 
-## Important engineering note
+## Pagination behaviour
 
-The cursor property is reserved for future paging expansion. This baseline currently searches from the first page on each run and relies on per-message state to avoid repeated processing. It is intentionally bounded by `MAX_THREADS` and `MAX_MESSAGES`.
+The saved cursor is a Gmail search-result offset, not a durable message-history token. It advances after fully scanned pages and resets after a short final page or an empty search. A partially scanned thread is revisited from that thread on the next run.
+
+Gmail search results can shift as new messages arrive or existing messages stop matching the query. Offset pagination is therefore best-effort over a changing result set. It is not a guarantee that every message will be processed exactly once. A more durable history-based design would require a different Gmail API integration.
 
 ## State model
 
-- `new`: not processed.
+- `new`: no saved processing state.
 - `processing`: an execution began classification.
 - `analyzed`: AI result cached; notification can be retried without another Gemini call.
 - `retry`: failed and waiting for backoff.
-- `parked`: maximum retries reached; retry after parking interval.
+- `parked`: maximum retries reached; eligible for retry after the parking interval.
 - `done`: completed or intentionally skipped.
+
+Completed message records are pruned after 90 days. Notification fingerprints are pruned after 30 days. Retryable and active records are retained.
 
 ## Delivery semantics
 
