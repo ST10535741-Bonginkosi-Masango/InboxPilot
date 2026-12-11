@@ -1,0 +1,20 @@
+[
+  {
+    "input": "A client asks for a quote by Friday.",
+    "expected": {
+      "needs_attention": true,
+      "priority": "high",
+      "category": "action",
+      "deadline": "Friday"
+    }
+  },
+  {
+    "input": "A monthly newsletter with no requested action.",
+    "expected": {
+      "needs_attention": false,
+      "priority": "low",
+      "category": "informational",
+      "deadline": null
+    }
+  }
+]
