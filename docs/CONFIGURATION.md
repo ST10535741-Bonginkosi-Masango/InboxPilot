@@ -6,7 +6,7 @@ In Apps Script, open **Project Settings → Script Properties** and add:
 |---|---:|---|---|
 | `GEMINI_API_KEY` | Yes | — | Gemini API key |
 | `NOTIFICATION_EMAIL` | Yes | — | InboxPilot alert destination |
-| `GEMINI_MODEL` | No | `gemini-2.0-flash` | Gemini model identifier |
+| `GEMINI_MODEL` | No | `gemini-3.8-flash` | Gemini model identifier |
 | `GMAIL_QUERY` | No | `newer_than:3d -in:trash -in:spam` | Gmail search query |
 | `MAX_THREADS` | No | `30` | Maximum threads fetched per run |
 | `MAX_MESSAGES` | No | `40` | Upper bound for candidate messages per run |
@@ -21,4 +21,4 @@ The effective candidate-message limit is the lower of `MAX_MESSAGES` and `MAX_GE
 | `PARKING_HOURS` | No | `24` | Delay before a parked message becomes eligible again |
 | `SNIPPET_CHARS` | No | `6000` | Maximum email body characters sent for classification |
 
-Keep keys private. Do not commit them. API model availability and pricing can change; verify the selected model in Google's current Gemini documentation.
+Keep keys private. Do not commit them. The default model is `gemini-3.8-flash`, currently listed as a stable Gemini Developer API model. Google can change model availability and pricing; check the current model lifecycle documentation before changing the configured model.
