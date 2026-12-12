@@ -45,8 +45,9 @@ InboxPilot/
 ├── README.md
 ├── CHANGELOG.md
 ├── LICENSE
-├── appsscript.json
+├── appsscript.json                 # Reference copy for manual setup
 ├── src/
+│   ├── appsscript.json             # clasp manifest (rootDir: src)
 │   ├── Config.gs
 │   ├── GmailService.gs
 │   ├── GeminiService.gs
