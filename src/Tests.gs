@@ -1,5 +1,8 @@
 function runInboxPilotUnitTests() {
   const tests = [
+    ['default Gemini model is current supported generation', () =>
+      IP.DEFAULT_MODEL === 'gemini-3.8-flash'],
+
     ['valid priority preserved', () => validateClassification_({
       needs_attention: true, priority: 'urgent', category: 'action',
       summary: 'Reply needed', suggested_action: 'Review and respond',

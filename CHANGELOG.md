@@ -2,6 +2,12 @@
 
 All notable project changes are documented here.
 
+## [1.3.0] - Gemini model refresh
+
+- Replaced the retired Gemini 2.0 Flash default with the stable Gemini 3.8 Flash model.
+- Updated configuration documentation and added a regression test for the default model.
+- Existing Script Property overrides remain supported; verify any custom model ID before deployment.
+
 ## [1.2.2] - Retry discovery and completion retention
 
 - Hold the Gmail search cursor when a message is deferred for retry.
