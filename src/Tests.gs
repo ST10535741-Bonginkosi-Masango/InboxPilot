@@ -7,6 +7,22 @@ function runInboxPilotUnitTests() {
   const tests = [
     ['default Gemini model is current supported generation', () =>
       IP.DEFAULT_MODEL === 'gemini-3.8-flash'],
+    ['email addresses are redacted before Gemini analysis', () =>
+      redactSensitiveText_('Contact jane@example.com today', 100).indexOf('jane@example.com') === -1],
+    ['South African phone numbers are redacted', () =>
+      redactSensitiveText_('Call 082 123 4567 today', 100).indexOf('082 123 4567') === -1],
+    ['long numeric identifiers are redacted', () =>
+      redactSensitiveText_('Account 123456789012', 100).indexOf('123456789012') === -1],
+    ['ordinary dates are not mistaken for phone numbers', () =>
+      redactSensitiveText_('Meeting date 12-12-2026', 100).indexOf('12-12-2026') !== -1],
+    ['Gemini receives redacted fields by default', () => {
+      const safe = getGeminiSafeMessage_({from:'jane@example.com',subject:'Call 082 123 4567',date:'today',plainBody:'ID 123456789012'}, {});
+      return safe.from.indexOf('jane@example.com') === -1 && safe.subject.indexOf('082 123 4567') === -1 && safe.plainBody.indexOf('123456789012') === -1;
+    }],
+    ['PII redaction can only be disabled explicitly', () => {
+      const safe = getGeminiSafeMessage_({from:'jane@example.com',subject:'Subject',date:'today',plainBody:'Body'}, {redactSensitiveData:false});
+      return safe.from === 'jane@example.com';
+    }],
     ['valid classification is preserved', () =>
       validateClassification_(valid).priority === 'urgent'],
     ['classification rejects arrays', () => {

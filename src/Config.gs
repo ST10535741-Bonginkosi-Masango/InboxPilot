@@ -1,5 +1,5 @@
 const IP = Object.freeze({
-  VERSION: '1.3.1',
+  VERSION: '1.3.2',
   DEFAULT_MODEL: 'gemini-3.8-flash',
   DEFAULT_QUERY: 'newer_than:3d -in:trash -in:spam',
   DEFAULT_MAX_THREADS: 30,
@@ -27,7 +27,8 @@ function getConfig_() {
     maxRetries: numberProperty_(p, 'MAX_RETRIES', IP.DEFAULT_MAX_RETRIES, 1, 10),
     retryBaseMinutes: numberProperty_(p, 'RETRY_BASE_MINUTES', 15, 1, 1440),
     parkingHours: numberProperty_(p, 'PARKING_HOURS', 24, 1, 720),
-    includeSnippetChars: numberProperty_(p, 'SNIPPET_CHARS', 6000, 500, 20000)
+    includeSnippetChars: numberProperty_(p, 'SNIPPET_CHARS', 6000, 500, 20000),
+    redactSensitiveData: booleanProperty_(p, 'REDACT_SENSITIVE_DATA', true)
   };
   if (!config.apiKey) throw new Error('Missing Script Property: GEMINI_API_KEY');
   if (!config.notificationEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(config.notificationEmail)) {
@@ -44,6 +45,14 @@ function numberProperty_(properties, key, fallback, min, max) {
     throw new Error('Invalid Script Property ' + key + ': expected a number from ' + min + ' to ' + max);
   }
   return Math.floor(n);
+}
+
+function booleanProperty_(properties, key, fallback) {
+  const raw = properties.getProperty(key);
+  if (raw === null || raw === '') return fallback;
+  if (String(raw).toLowerCase() === 'true') return true;
+  if (String(raw).toLowerCase() === 'false') return false;
+  throw new Error('Invalid Script Property ' + key + ': expected true or false');
 }
 
 function setupInboxPilot() {

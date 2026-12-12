@@ -20,5 +20,8 @@ The effective candidate-message limit is the lower of `MAX_MESSAGES` and `MAX_GE
 | `RETRY_BASE_MINUTES` | No | `15` | Initial retry delay; doubles on each retry up to 24 hours |
 | `PARKING_HOURS` | No | `24` | Delay before a parked message becomes eligible again |
 | `SNIPPET_CHARS` | No | `6000` | Maximum email body characters sent for classification |
+| `REDACT_SENSITIVE_DATA` | No | `true` | Redact detected email addresses, phone numbers and long numeric identifiers before Gemini analysis |
+
+PII redaction is enabled by default before email fields are sent to Gemini. Set `REDACT_SENSITIVE_DATA=false` only if you have assessed the privacy implications and explicitly want to send unredacted fields. Pattern-based redaction is not guaranteed anonymisation: it may miss sensitive formats or redact ordinary numbers. Review your data-handling obligations and the provider's terms before using real customer email.
 
 Keep keys private. Do not commit them. The default model is `gemini-3.8-flash`, currently listed as a stable Gemini Developer API model. Google can change model availability and pricing; check the current model lifecycle documentation before changing the configured model.
