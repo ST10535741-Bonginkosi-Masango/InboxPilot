@@ -97,7 +97,8 @@ Never put API keys in source files, README files, screenshots, commits, or `.cla
 - Failed messages are retried with exponential backoff and eventually parked temporarily.
 - Completed-message markers are retained so older messages that still match a custom Gmail query are not replayed. The records are compact and contain only completion status and timestamp; notification fingerprints are pruned after 30 days. Retained markers still consume Script Properties storage over time, so monitor Apps Script storage limits.
 - Gmail search results can change as new mail arrives. Offset pagination is therefore best-effort over a changing search result set, not a durable Gmail history cursor.
-- Sending an email and persisting its completion state are separate operations. A process interruption between them can still cause a duplicate notification; exactly-once delivery is not guaranteed.
+- Before retrying an ambiguous notification, InboxPilot searches Sent mail for a deterministic delivery reference. This reduces duplicate notifications after interrupted runs, but Gmail search is eventually consistent and exactly-once delivery is not guaranteed.
+- Script Properties usage is estimated before each run; processing pauses at conservative warning thresholds to avoid approaching storage quotas. These thresholds are guardrails, not Google quota guarantees.
 
 ## Current limitations
 

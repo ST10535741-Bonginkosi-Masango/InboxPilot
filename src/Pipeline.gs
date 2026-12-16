@@ -33,6 +33,13 @@ function executeInboxPilot_(previewOnly) {
   try {
     const config = getConfig_();
     const properties = PropertiesService.getScriptProperties();
+    const storeHealth = getStateStoreHealth_();
+    if (storeHealth.critical) {
+      throw new Error('InboxPilot state storage is near its safety limit. Pause processing and review the state-store diagnostics before continuing.');
+    }
+    if (storeHealth.warning) {
+      Logger.log('WARNING: state store is approaching its safety limit: ' + JSON.stringify(storeHealth));
+    }
     const cursor = Math.max(0, Number(properties.getProperty(IP.CURSOR_KEY) || 0));
     const batch = fetchCandidateMessages_(config, cursor);
     let geminiCalls = 0;

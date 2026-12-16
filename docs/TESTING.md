@@ -27,6 +27,14 @@ Use a dedicated test Gmail account.
 
 Never test against a customer's live mailbox before obtaining informed permission and agreeing the data-handling terms.
 
+## State-store health
+
+InboxPilot estimates Script Properties usage before each run. It warns at approximately 350 KB or 4,000 properties and pauses processing at approximately 450 KB or 4,700 properties to preserve headroom. These are conservative application thresholds, not a promise about Google's quota enforcement. Individual serialized message-state values are also bounded to 8,000 JavaScript characters. Review the Apps Script project and archive/reset state only after confirming the configured Gmail search lookback will not replay old mail.
+
+## Notification recovery
+
+Before sending an attention notification, InboxPilot searches a bounded number of Sent threads for a deterministic delivery reference. If it finds the reference, it treats the earlier send as completed and avoids sending again. This helps recover from interruption after Gmail accepted a send but before Script Properties recorded completion. Gmail search is eventually consistent, so this remains best-effort deduplication and cannot guarantee exactly-once delivery. If Sent search fails, InboxPilot fails closed and retries later rather than sending blindly.
+
 ## Known delivery limitation
 
 Gmail notification sending and Script Properties state persistence are not transactional. If execution stops after Gmail accepts a notification but before the completion marker is saved, a later run may send a duplicate. The application does not claim exactly-once notification delivery.
