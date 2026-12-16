@@ -16,6 +16,7 @@ function makeHarness() {
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
     PropertiesService: { getScriptProperties: () => ({
       getProperty: key => Object.prototype.hasOwnProperty.call(properties, key) ? properties[key] : null,
+      getProperties: () => Object.assign({}, properties),
       setProperty: (key, value) => { properties[key] = String(value); calls.writes++; }
     }) }
   });
