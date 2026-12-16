@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 
 const sourceDir = path.resolve(__dirname, '..', 'src');
 const source = fs.readdirSync(sourceDir).filter(name => name.endsWith('.gs'))
-  .map(name => fs.readFileSync(path.join(sourceDir, name), 'utf8')).join('\\n\\n');
+  .map(name => fs.readFileSync(path.join(sourceDir, name), 'utf8')).join('\n\n');
 
 function makeHarness() {
   const properties = { IP_CURSOR: '0' };
