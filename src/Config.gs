@@ -1,5 +1,5 @@
 const IP = Object.freeze({
-  VERSION: '1.3.0',
+  VERSION: '1.3.1',
   DEFAULT_MODEL: 'gemini-3.8-flash',
   DEFAULT_QUERY: 'newer_than:3d -in:trash -in:spam',
   DEFAULT_MAX_THREADS: 30,
