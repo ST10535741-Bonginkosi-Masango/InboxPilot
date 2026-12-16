@@ -27,6 +27,7 @@ function makeHarness() {
     candidates: [{ id: 'test-message-1', threadId: 'test-thread-1', from: 'test@example.com', subject: 'E2E fixture', date: '2026-12-16T10:00:00.000Z', plainBody: 'Please review this test message.' }]
   });
   context.getMessageState_ = () => ({ status: 'new', attempts: 0 });
+  context.makeFingerprint_ = () => 'stable-test-fingerprint';
   context.saveMessageState_ = () => { calls.writes++; };
   context.saveAnalysis_ = () => { calls.writes++; };
   context.markMessageDone_ = () => { calls.done++; calls.writes++; };
