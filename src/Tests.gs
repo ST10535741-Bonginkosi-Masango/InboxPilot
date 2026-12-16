@@ -71,6 +71,10 @@ function runInboxPilotUnitTests() {
     ['empty Gemini text is detected', () => {
       try { parseGeminiClassification_(JSON.stringify({candidates:[{finishReason:'STOP',content:{parts:[]}}]})); return false; } catch (e) { return e.message.indexOf('empty classification') !== -1; }
     }],
+    ['Gemini API key is sent in a header, never the request URL', () => {
+      const request = buildGeminiRequest_({apiKey:'test-secret', model:'gemini-3.8-flash'}, {contents:[]});
+      return request.url.indexOf('test-secret') === -1 && request.url.indexOf('?key=') === -1 && request.options.headers['x-goog-api-key'] === 'test-secret';
+    }],
     ['HTTP errors do not echo provider response bodies', () => {
       const error = buildGeminiHttpError_(500, '{"error":{"message":"PRIVATE_BODY","status":"INTERNAL"}}');
       return error.indexOf('PRIVATE_BODY') === -1 && error.indexOf('INTERNAL') !== -1;
