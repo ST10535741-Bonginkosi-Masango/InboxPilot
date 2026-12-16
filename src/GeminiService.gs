@@ -1,4 +1,47 @@
+/**
+ * Return the smallest email fields needed for AI triage. PII redaction is
+ * enabled by default and can only be disabled with an explicit Script Property.
+ */
+function getGeminiSafeMessage_(message, config) {
+  const shouldRedact = !config || config.redactSensitiveData !== false;
+  const transform = shouldRedact ? redactSensitiveText_ : safeText_;
+  return {
+    from: transform(message.from, 500),
+    subject: transform(message.subject, 500),
+    date: safeText_(message.date, 80),
+    plainBody: transform(message.plainBody, 6000)
+  };
+}
+
+
+/**
+ * Pattern-based minimisation, not guaranteed anonymisation. Patterns are
+ * bounded and deliberately conservative to avoid expensive backtracking.
+ */
+function redactSensitiveText_(value, maxLength) {
+  let text = safeText_(value, maxLength);
+
+  text = text.replace(
+    /[A-Z0-9._%+-]{1,64}@[A-Z0-9.-]{1,253}\.[A-Z]{2,24}/gi,
+    '[REDACTED_EMAIL]'
+  );
+
+  text = text.replace(
+    /(?:\+?\d{1,3}[ -])?(?:\d{2,4}[ -]){2}\d{3,4}/g,
+    function (match) {
+      return match.replace(/\D/g, '').length >= 9
+        ? '[REDACTED_PHONE]'
+        : match;
+    }
+  );
+
+  text = text.replace(/\b\d{8,19}\b/g, '[REDACTED_NUMBER]');
+  return text;
+}
+
+
 function classifyEmailWithGemini_(message, config) {
+  const safeMessage = getGeminiSafeMessage_(message, config);
   const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' +
     encodeURIComponent(config.model) + ':generateContent?key=' + encodeURIComponent(config.apiKey);
 
@@ -10,11 +53,11 @@ function classifyEmailWithGemini_(message, config) {
     'Do not invent deadlines. Use null if no explicit deadline is present.',
     'Keep summary and suggested_action concise. If uncertain, lower confidence.',
     '',
-    'FROM: ' + message.from,
-    'SUBJECT: ' + message.subject,
-    'DATE: ' + message.date,
+    'FROM: ' + safeMessage.from,
+    'SUBJECT: ' + safeMessage.subject,
+    'DATE: ' + safeMessage.date,
     'BODY:',
-    message.plainBody
+    safeMessage.plainBody
   ].join('\n');
 
   const payload = {

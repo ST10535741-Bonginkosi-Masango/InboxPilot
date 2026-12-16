@@ -2,6 +2,14 @@
 
 All notable project changes are documented here.
 
+## [1.3.2] - Minimise personal data sent to Gemini
+
+- Redact detected email addresses, phone numbers and long numeric identifiers before AI analysis.
+- Keep redaction enabled by default with an explicit configuration override.
+- Add regression tests for common South African phone numbers, email addresses and false-positive dates.
+- Document that pattern redaction is not guaranteed anonymisation.
+
+
 ## [1.3.1] - Gemini response hardening
 
 - Validate the Gemini response envelope, candidate state and classification schema.
