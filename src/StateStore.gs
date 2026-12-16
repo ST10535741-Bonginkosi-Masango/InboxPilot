@@ -1,8 +1,31 @@
 function saveMessageState_(messageId, state) {
+  const serialized = JSON.stringify(state);
+  if (serialized.length > 8000) {
+    throw new Error('Message state exceeds the safe per-property size limit.');
+  }
   PropertiesService.getScriptProperties().setProperty(
     IP.MESSAGE_PREFIX + messageId,
-    JSON.stringify(state)
+    serialized
   );
+}
+
+
+function getStateStoreMetrics_(allProperties) {
+  const keys = Object.keys(allProperties || {});
+  const estimatedBytes = keys.reduce((total, key) =>
+    total + (String(key).length + String(allProperties[key]).length) * 2, 0);
+  return { propertyCount: keys.length, estimatedBytes: estimatedBytes };
+}
+
+
+function getStateStoreHealth_() {
+  const metrics = getStateStoreMetrics_(PropertiesService.getScriptProperties().getProperties());
+  return {
+    propertyCount: metrics.propertyCount,
+    estimatedBytes: metrics.estimatedBytes,
+    warning: metrics.estimatedBytes >= 350000 || metrics.propertyCount >= 4000,
+    critical: metrics.estimatedBytes >= 450000 || metrics.propertyCount >= 4700
+  };
 }
 
 
